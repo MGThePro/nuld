@@ -1,0 +1,29 @@
+#pragma once
+// config.ini and juegos.ini (phase 7): read by the loader thread (load_config) before stage 1; per-game
+// options read by the render thread and changed by its △ panel; the setup wizard rewrites config.ini (icon thread)
+#include "launcher.h"
+
+enum { MC_DEFAULT, MC_GAME, MC_SHARED, MC_REAL, MC_N };
+#define vid_label vid_labels[lang]
+#define gc_names gc_name_l[lang]
+enum { OPT_VIDEO, OPT_COMPAT, OPT_MC, OPT_GC, OPT_ROWS = OPT_GC + 5 };
+extern const char *const config_template[LANG_N];
+extern ini cfg, games;
+extern volatile int cfg_volume;
+extern const char *src_why; // the first source that did not come up: load_config, loader, catalog_load (loader)
+extern int ra_on;
+extern const char *const lang_key[LANG_N];
+int lang_of(const char *s);
+extern int w_first;
+extern int crt; // load_config; the render thread toggles it (L2+R2)
+extern unsigned igr_exit, igr_off, igr_menu;
+void load_config(void);
+extern const char *const vid_labels[LANG_N][4];
+extern const char gc_modes[];
+extern const char *const gc_name_l[LANG_N][5];
+int game_video(int i);
+int game_mc(int i);
+int game_compat(int i);
+int game_gc(int i, int k);
+void opt_change(int i, int row, int dir);
+void opt_value(int i, int row, char *out, int n);

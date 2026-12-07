@@ -9,9 +9,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/types.h>
-#include "../iso.h"
-#include "../achievements.h"
-#include "../vmc.h"
+#include "../src/iso.h"
+#include "../src/achievements.h"
+#include "../src/vmc.h"
 
 static int rd(void *f, unsigned lba, void *buf, unsigned n)
 {

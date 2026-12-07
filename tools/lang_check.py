@@ -16,7 +16,7 @@ def join(lits):  # "a" "b" -> the C string's text, escapes kept as written
 
 def english():
     out = set()
-    for f in sorted(ROOT.glob("*.c")):
+    for f in sorted((ROOT / "src").glob("*.c")):
         if f.name == "lang_pt.c":
             continue
         s = f.read_text(encoding="utf-8")
@@ -25,7 +25,7 @@ def english():
 
 
 def table():
-    s = (ROOT / "lang_pt.c").read_text(encoding="utf-8")
+    s = (ROOT / "src" / "lang_pt.c").read_text(encoding="utf-8")
     return {join(m.group(1)): join(m.group(2)) for m in PAIR.finditer(s)}
 
 

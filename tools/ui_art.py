@@ -206,8 +206,8 @@ def write(names, imgs, pos, atlas, orbs, gl):
         src += ["	" + ",".join(f"0x{c:08X}" for c in clut[i:i + 8]) + "," for i in range(0, 256, 8)] + ["};"]
     src += ["const unsigned short ui_rect[UI_COUNT][4] = {"]
     src += [f"	{{{p[0]}, {p[1]}, {imgs[n].width}, {imgs[n].height}}}, // {n}" for n, p in zip(names, pos)] + ["};"]
-    (ROOT / "ui_data.h").write_text("\n".join(hdr) + "\n", encoding="utf-8", newline="\n")
-    (ROOT / "ui_data.c").write_text("\n".join(src) + "\n", encoding="utf-8", newline="\n")
+    (ROOT / "src" / "data" / "ui_data.h").write_text("\n".join(hdr) + "\n", encoding="utf-8", newline="\n")
+    (ROOT / "src" / "data" / "ui_data.c").write_text("\n".join(src) + "\n", encoding="utf-8", newline="\n")
 
 
 def selftest():

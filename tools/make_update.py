@@ -26,10 +26,10 @@ def main():
     only = next((a.split("=", 1)[1].split(",") for a in sys.argv[1:] if a.startswith("--only=")), None)
     ver = args[0]
     out = args[1] if len(args) > 1 else os.path.join(ROOT, "dist", f"NULD-{ver}-update")
-    src = open(os.path.join(ROOT, "launcher.c"), encoding="utf-8").read()
+    src = open(os.path.join(ROOT, "src", "launcher.h"), encoding="utf-8").read()
     built = re.search(r'#define NULD_VERSION "([^"]+)"', src).group(1)
     if built != ver and not only:
-        sys.exit(f"launcher.c NULD_VERSION is {built}, not {ver}: bump it and rebuild")
+        sys.exit(f"launcher.h NULD_VERSION is {built}, not {ver}: bump it and rebuild")
     os.makedirs(out, exist_ok=True)
     lines = [f"version = {ver}"]
     for asset, dest, path in FILES:
