@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""site/changelog.html from docs/release-v*.md, newest first. Run it before a release: python3 tools/changelog.py
+"""site/changelog.html from docs/releases/release-v*.md, newest first. Run it before a release: python3 tools/changelog.py
 Only what changed is kept: the sections on updating, checksums and the quick start stay in the release notes.
 A version with no git tag yet is marked as not released. Markdown: just what the notes use (## headings, lists,
 paragraphs, fenced code, **bold**, `code`, [links](url), bare URLs).
@@ -52,7 +52,7 @@ def body(md):
 
 
 def main():
-    notes = sorted(ROOT.glob("docs/release-v*.md"), key=lambda p: [int(n) for n in p.stem[9:].split(".")], reverse=True)
+    notes = sorted(ROOT.glob("docs/releases/release-v*.md"), key=lambda p: [int(n) for n in p.stem[9:].split(".")], reverse=True)
     parts = []
     for p in notes:
         v = p.stem[9:]

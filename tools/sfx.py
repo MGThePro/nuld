@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Synthesize the ORBIT sounds (original, no samples) into sfx/*.wav: 16-bit mono 48 kHz (SPU2 native rate).
+"""Synthesize the ORBIT sounds (original, no samples) into assets/sfx/*.wav: 16-bit mono 48 kHz (SPU2 native rate).
 Style: cybercore Y2K with a 2026 finish — FM stabs, detuned supersaws through resonant sweeps, bitcrush, data
 chirps and glitch stutters, over a clean sub.
 
-usage: sfx.py [OUT_DIR]  (default: sfx/ next to the Makefile)  |  sfx.py --selftest
+usage: sfx.py [OUT_DIR]  (default: assets/sfx/)  |  sfx.py --selftest
 The Makefile turns each WAV into SPU2 ADPCM with ps2sdk's adpenc and links it into launcher.elf.
 Splash cue times follow the splash timeline in launcher.c (frames / 60 after the black hold).
 """
@@ -265,7 +265,7 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--selftest"]:
         selftest()
     else:
-        out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "sfx"
+        out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "assets" / "sfx"
         out.mkdir(parents=True, exist_ok=True)
         for name, fn in SOUNDS.items():
             write_wav(out / f"{name}.wav", fn())

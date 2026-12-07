@@ -82,14 +82,16 @@ The full guide is on the [website](https://danielnuld.github.io/nuld/#guide) and
 Toolchain: [ps2dev](https://github.com/ps2dev/ps2dev) v2.0 (with the wolfSSL and libjpeg ports) on Linux or WSL.
 
 ```
-./build.sh APP=launcher          # launcher.elf
+./build.sh                       # launcher.elf
 ./build.sh test                  # host selftests
 tools/build_neutrino.sh          # the Neutrino fork: neutrino.elf, ee_core.elf, raagent.irx (dist/neutrino)
-./build.sh nuld_hash            # the game server's helper (static)
+./build.sh nuld_hash             # the game server's helper (static)
 ```
 
-How it was built, phase by phase, is in `openspec/` (specs and archived changes) and `docs/` (results measured on
-the console).
+Layout: `src/` the launcher (`launcher.c` is `main`; one file per part: config, saves, covers, games, views,
+home, launch...), `src/data/` fonts, UI art and logo baked by `tools/font.py`, `ui_art.py` and `logo.py`,
+`boot/` the memory-card stub and the loader that starts Neutrino, `assets/` the sounds and fonts they come from,
+`tools/` release and server scripts, `site/` the website, `docs/` guides and release notes (`docs/releases/`).
 
 ## Credits
 

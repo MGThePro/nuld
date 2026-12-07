@@ -1,14 +1,12 @@
+build/
 *.o
+*.d
 *.elf
+nuld_hash
+dist/
 shots*/
 refs/
-*_irx.c
-*.c16
 __pycache__/
-sfx_*.c
-*.adp
-loader_elf.c
-dist/
-boot_elf.c
-nuld_hash
-*.d
+# planning and agent files: kept local
+openspec/
+.claude/

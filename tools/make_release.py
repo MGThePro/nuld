@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the release zip: dist/NULD-<version>.zip (run after build.sh APP=launcher, tools/build_neutrino.sh and
+"""Build the release zip: dist/NULD-<version>.zip (run after build.sh, tools/build_neutrino.sh and
 build.sh nuld_hash). Usage: python tools/make_release.py v1.0 <neutrino dev release dir> <udpfs_server.py>
 
 Layout, to be copied to the root of the USB drive (server/ goes to the game server instead):
