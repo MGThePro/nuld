@@ -105,7 +105,8 @@ void iso_title(const char *file, char *out, int n) // "SLUS_209.46.God of War.is
 	if (name_serial(t, tmp)) t += 12; // OPL "SERIAL.Title.iso" naming
 	snprintf(out, n, "%s", t);
 	char *dot = strrchr(out, '.');
-	if (dot && (!strcasecmp(dot, ".iso") || !strcasecmp(dot, ".vcd") || !strcasecmp(dot, ".elf"))) *dot = 0;
+	if (dot && (!strcasecmp(dot, ".iso") || !strcasecmp(dot, ".vcd") || !strcasecmp(dot, ".elf") || !strcasecmp(dot, ".zso")))
+		*dot = 0;
 }
 
 int pops_title(const char *cfg, const char *vcd, char *out, int n)
@@ -210,6 +211,8 @@ int main(void)
 	assert(!strcmp(t, "Crash Bandicoot"));
 	iso_title("Okami (USA).ISO", t, sizeof(t));
 	assert(!strcmp(t, "Okami (USA)"));
+	iso_title("SLUS_209.46.God of War.zso", t, sizeof(t));
+	assert(!strcmp(t, "God of War"));
 	const char *apps = "uLaunchELF=mass:/APPS/ULE.ELF\r\nCrash Bandicoot = mass:/POPS/XX.x164828hfksku.ELF\r\n"
 	                   "Spyro=mass:POPS/SB.SPYRO.ELF\nBroken=\n=mass:/POPS/XX.NOTITLE.ELF\nLast=mass:/POPS/XX.x1648.ELF";
 	assert(pops_title(apps, "x164828hfksku.VCD", t, sizeof(t)) && !strcmp(t, "Crash Bandicoot"));
