@@ -1,4 +1,5 @@
 // NULD launcher (ORBIT until v1.1): loading screen + home screen in the NULD look (the canvas "NULD — identidad",
+#include "settings.h"
 // https://claude.ai/artifact/Nme3Y6XiWdQGTsMA2YbnbS; splash.c is link.elf's). Specs: openspec launcher-ui, cover-art.
 // A loader thread brings up the IOP/USB, reads the memory cards and the games; a cover thread loads the covers on screen
 // (mass0:/covers/<serial>.c16 256x368 + <serial>_s.c16 184x264, tools/covers.py) while the render thread animates;
@@ -16,6 +17,7 @@
 #include "ra.h"
 #include "selfupd.h"
 #include "wizard.h"
+#include "web_srv.h"
 #include "home.h"
 #include "launch.h"
 
@@ -70,8 +72,8 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 			fclose(f);
 		}
 		nsrc = 1, src[0].type = strcmp(homedev, "mass0:") ? SRC_MMCE : SRC_USB, strcpy(src[0].root, homedev); // the home
-		udpfs_cat = *ini_get(&cfg, "juegos", "servidor", "") != 0;
-		const char *why = src_init(src_want & ~(1u << src[0].type), ini_get(&cfg, "red", "ip", "dhcp"), NDIR, !udpfs_cat);
+		udpfs_cat = *set_get(&cfg, "juegos", "servidor") != 0;
+		const char *why = src_init(src_want & ~(1u << src[0].type), set_get(&cfg, "red", "ip"), NDIR, !udpfs_cat);
 		if (why && !src_why) src_why = why;
 		covers_dir();
 		load_games();
@@ -217,13 +219,11 @@ int main(int argc, char *argv[])
 		if (hold > 20 && hold % (hold > 80 ? 2 : 4) == 0) rep = dir, pressed |= dir;
 		prev = b;
 		frame_n++;
-		if (pressed & (PAD_L2 | PAD_R2) && (b & (PAD_L2 | PAD_R2)) == (PAD_L2 | PAD_R2)) { // blind: 720p <-> 480i
+		if (pressed & (PAD_L2 | PAD_R2) && (b & (PAD_L2 | PAD_R2)) == (PAD_L2 | PAD_R2) && w_job != 2) { // not mid-save (it would undo it) // blind: 720p <-> 480i
 			gfx_crt(crt ^= 1);
 			ini_set(&cfg, "video", "pantalla", crt ? "480i" : "720p");
-			static char out[16384];
-			int len = usb ? ini_render(config_template[lang], &cfg, out, sizeof(out)) : 0;
-			FILE *cf = len > 0 ? fopen(CONFIG, "wb") : NULL;
-			if (cf) fwrite(out, 1, len, cf), fclose(cf);
+			if (wiz >= 0) ini_set(&w_cfg, "video", "pantalla", crt ? "480i" : "720p"); // or the panel's save undoes it
+			cfg_write_req = 1, SignalSema(icon_sema); // the icon thread writes it: one writer of config.ini
 		}
 		cover_evict();
 		if (disc_new) { // the disc thread staged a change: apply it between frames (the GS is done with the old covers)
@@ -233,6 +233,7 @@ int main(int argc, char *argv[])
 			if (gicon_state[0] == 2) gicon_state[0] = 0, gicon[0] = NULL; // ponytail: the old icon leaks (rare, small)
 			disc_new = 0;
 		}
+		web_poll(wiz_web()); // the web config (v1.5-1): its requests, saves, and the server on / off with the PHONE tab
 		refilter();
 		if (!nord && filter != F_ALL) filter = F_ALL, refilter(); // the last favourite went: back to all
 		if (nord && pos[sel] < 0) sel = order[0]; // e.g. the disc changed kind under a PS1 filter
@@ -242,24 +243,15 @@ int main(int argc, char *argv[])
 			snprintf(upd_msg, sizeof(upd_msg), _("NULD %s available: START to update"), upd.version);
 		static int ra_told; // phase 16: once per boot
 		if (ra_down && !ra_told) ra_told = 1, toast = 240, toast_msg = ra_down == 1 ? _("Achievements: no network") : _("Achievements: no server");
-		if (w_first && usb && booted) w_first = 0, wiz_open(), play(S_PANEL, 70); // first boot (#15)
+		if (w_first && usb && booted) wiz_open(), w_first = 0, play(S_PANEL, 70); // first boot (#15)
 		if (wiz >= 0) { // setup wizard owns the pad until ○ / Save (#15)
 			if (w_done == 2) { // saved: NULD starts again only if the sources or the network changed
+				int c = !strcasecmp(set_get(&cfg, "video", "pantalla"), "480i"); // the menu screen applies at once
+				if (c != crt) gfx_crt(crt = c);
 				if (w_quiet) wiz = -1, toast = 180, toast_msg = _("Setup saved");
 				else if (pressed & PAD_CROSS) { if (w_restart) restart_self(); else wiz = -1, play(S_PANEL, 70); }
 			}
-			else if (w_job != 2) {
-				if (pressed & PAD_DOWN) { if (wiz < W_ROWS - 1) wiz++, play(S_MOVE, 70); else if (!rep) play(S_EDGE, 80); }
-				if (pressed & PAD_UP) { if (wiz > (upd_avail ? W_UPD : W_LANG)) wiz--, play(S_MOVE, 70); else if (!rep) play(S_EDGE, 80); }
-				if (pressed & PAD_CROSS && wiz == W_SRC) play(wiz_toggle() ? S_MOVE : S_EDGE, 70);
-				else if (pressed & PAD_CROSS && wiz == W_UPD && w_job == 0) w_job = 3, SignalSema(icon_sema), play(S_CONFIRM, 80);
-				else if (pressed & PAD_RIGHT || (pressed & PAD_CROSS && wiz != W_SAVE)) wiz_change(1), play(S_MOVE, 70);
-				if (pressed & PAD_LEFT) wiz_change(-1), play(S_MOVE, 70);
-				if (pressed & PAD_CROSS && wiz == W_SAVE && w_job == 0) w_job = 2, SignalSema(icon_sema), play(S_CONFIRM, 80);
-				if (pressed & (PAD_CIRCLE | PAD_START)) // closed unsaved: the language as config.ini has it
-					wiz = -1, lang = lang_of(ini_get(&cfg, "ui", "idioma", "es")), play(S_PANEL, 70);
-				if (wiz < 0 && theme_id != theme_of(ini_get(&cfg, "ui", "tema", "torres"))) theme_set(theme_of(ini_get(&cfg, "ui", "tema", "torres"))); // and the theme
-			}
+			else if (w_job != 2) wiz_input(pressed, rep);
 		} else if (opt >= 0) { // options panel owns the pad until △/○
 			if (pressed & PAD_DOWN) { if (opt < opt_rows(sel) - 1) opt++, play(S_MOVE, 70); else if (!rep) play(S_EDGE, 80); }
 			if (pressed & PAD_UP) { if (opt > 0) opt--, play(S_MOVE, 70); else if (!rep) play(S_EDGE, 80); }
@@ -272,9 +264,7 @@ int main(int argc, char *argv[])
 					if (vmc_state[sel] == 2) free(vdir[sel]), vdir[sel] = NULL, vmc_state[sel] = 0; // 1: in flight, ponytail
 					if (gicon_state[sel] == 2) gicon_state[sel] = 0, gicon[sel] = NULL; // ponytail: the old icon leaks
 				}
-				if (usb && !ini_save(&games, GAMES_INI, _("; NULD - per-game options (triangle menu)\n"
-				                     "; video = nativo | 480p | 1080i, compat = 1-3, gc = Neutrino modes (0 2 3 5 7),\n"
-				                     "; mc = juego | compartida | fisica, favorito = si (PS1 games and apps too, by title)\n")))
+				if (usb && !games_save())
 					toast = 180, toast_msg = _("Could not save the options to the USB");
 			}
 		} else if (ach_row >= 0) { // Logros panel owns the pad until ○/△ (phase 16)
