@@ -100,7 +100,9 @@ void cover_evict(void) // render thread, between frames (the GS is done with the
 // console only receives pixels: no HTTPS to xlenore (impossible once udpfs is up) and no USB write. NULL if missing
 static void *server_c16(const char *id, const char *sfx, unsigned w, unsigned h)
 {
-	int max = 16 + LW * LH * 2, body, len; // the tall big cover, the largest answer
+	int max = 16 + LW * LH * 2 + 512, body, len; // the tall big cover, the largest answer; +512: the HTTP headers
+	                                             // share the buffer, and their bytes made http_req see a truncated
+	                                             // body and fail it as -7 (big covers never arrived)
 	char *buf = malloc(max), path[96];
 	void *pix = NULL;
 	if (!buf) return NULL;
