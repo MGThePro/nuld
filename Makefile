@@ -20,7 +20,10 @@ EE_CFLAGS += -MMD -MP $(if $(BENCH),-DTORRES_BENCH) $(if $(THEME),-DTHEME_FORCE=
 vpath %.c src src/data boot third_party/qrcodegen $(B)
 
 all: $(EE_BIN)
-	$(EE_STRIP) --strip-all $(EE_BIN)
+	$(EE_STRIP) --strip-all -R .pdr $(EE_BIN) # .pdr: MIPS debug tables (GDB only), never loaded: 178 KB in the file
+ifneq ($(filter launcher,$(APP)),) # the boot stub keeps its format (FMCB / the IGR path load it): a test of its own
+	ps2-packer $(EE_BIN) $(EE_BIN).packed && mv $(EE_BIN).packed $(EE_BIN) # self-extracting ELF: -69% of the file,
+endif                                                                     # ~1 s of EE time at boot instead
 
 $(B)/%.o: %.c | $(B)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
